@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Upload Button Debug</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 20px; }
+        .upload-area { 
+            border: 2px dashed #ccc; 
+            padding: 20px; 
+            text-align: center; 
+            margin: 20px 0;
+            cursor: pointer;
+        }
+        .upload-area:hover { border-color: #007bff; }
+        #fileInput { display: none; }
+        #debug { 
+            background: #f8f9fa; 
+            padding: 10px; 
+            margin: 10px 0; 
+            border-radius: 5px;
+            white-space: pre-wrap;
+            max-height: 300px;
+            overflow-y: auto;
+        }
+        .upload-btn {
+            background: #007bff;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 5px;
+            cursor: pointer;
+            margin: 5px;
+        }
+        .upload-btn:hover {
+            background: #0056b3;
+        }
+    </style>
+</head>
+<body>
+    <h1>Upload Button Debug Test</h1>
+    
+    <div class="upload-area" id="uploadArea">
+        <h3>Click to Upload PDF</h3>
+        <p>This will test the file selection and upload process</p>
+        <input type="file" id="fileInput" accept=".pdf" multiple>
+        <button class="upload-btn" id="uploadBtn">Choose Files</button>
+    </div>
+    
+    <div id="debug"></div>
+    
+    <script>
+        function log(message) {
+            const debug = document.getElementById('debug');
+            debug.textContent += new Date().toLocaleTimeString() + ': ' + message + '\n';
+            console.log(message);
+        }
+        
+        // DOM elements
+        const uploadArea = document.getElementById('uploadArea');
+        const fileInput = document.getElementById('fileInput');
+        const uploadBtn = document.getElementById('uploadBtn');
+        
+        log('Page loaded, setting up event listeners...');
+        
+        // Test if elements exist
+        log('Upload area exists: ' + (uploadArea !== null));
+        log('File input exists: ' + (fileInput !== null));
+        log('Upload button exists: ' + (uploadBtn !== null));
+        
+        // Upload area click
+        uploadArea.addEventListener('click', (e) => {
+            e.preventDefault();
+            e.stopPropagation();
+            log('Upload area clicked');
+            fileInput.click();
+        });
+        
+        // Upload button click
+        uploadBtn.addEventListener('click', (e) => {
+            e.preventDefault();
+            e.stopPropagation();
+            log('Upload button clicked');
+            fileInput.click();
+        });
+        
+        // Direct onclick as backup
+        uploadBtn.onclick = function(e) {
+            e.preventDefault();
+            e.stopPropagation();
+            log('Upload button onclick triggered');
+            fileInput.click();
+        };
+        
+        // File input change
+        fileInput.addEventListener('change', (e) => {
+            log('File input change detected');
+            log('Files selected: ' + e.target.files.length);
+            for (let i = 0; i < e.target.files.length; i++) {
+                const file = e.target.files[i];
+                log('File ' + (i+1) + ': ' + file.name + ' (' + file.size + ' bytes, type: ' + file.type + ')');
+            }
+        });
+        
+        // Test button functionality
+        log('Event listeners set up. Try clicking the upload area or button.');
+        
+        // Test if we can programmatically trigger the file input
+        setTimeout(() => {
+            log('Testing programmatic file input trigger...');
+            try {
+                fileInput.click();
+                log('Programmatic click successful');
+            } catch (error) {
+                log('Programmatic click failed: ' + error.message);
+            }
+        }, 2000);
+    </script>
+</body>
+</html> 

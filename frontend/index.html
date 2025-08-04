@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI-Powered Research Assistant</title>
+    <link rel="stylesheet" href="style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <header class="header">
+            <div class="header-content">
+                <h1><i class="fas fa-brain"></i> AI Research Assistant</h1>
+                <p>Upload academic PDFs and ask questions about the content</p>
+            </div>
+        </header>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <!-- Upload Section -->
+            <section class="upload-section">
+                <div class="upload-container">
+                    <div class="upload-area" id="uploadArea">
+                        <i class="fas fa-cloud-upload-alt"></i>
+                        <h3>Upload Academic PDFs</h3>
+                        <p>Drag and drop PDF files here or click to browse</p>
+                        <input type="file" id="fileInput" accept=".pdf" multiple style="position: absolute; opacity: 0; pointer-events: none;">
+                        <button class="upload-btn" id="uploadBtn">
+                            Choose Files
+                        </button>
+                    </div>
+                    <div class="upload-progress" id="uploadProgress" style="display: none;">
+                        <div class="progress-bar">
+                            <div class="progress-fill" id="progressFill"></div>
+                        </div>
+                        <p id="progressText">Processing...</p>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Question Section -->
+            <section class="question-section">
+                <div class="question-container">
+                    <h3><i class="fas fa-question-circle"></i> Ask Questions</h3>
+                    <div class="question-input-group">
+                        <textarea 
+                            id="questionInput" 
+                            placeholder="Ask a question about your uploaded documents..."
+                            rows="3"
+                        ></textarea>
+                        <button id="askBtn" class="ask-btn">
+                            <i class="fas fa-search"></i> Ask Question
+                        </button>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Results Section -->
+            <section class="results-section" id="resultsSection" style="display: none;">
+                <div class="results-container">
+                    <h3><i class="fas fa-lightbulb"></i> Answer</h3>
+                    <div class="answer-container" id="answerContainer">
+                        <div class="loading-spinner" id="loadingSpinner">
+                            <i class="fas fa-spinner fa-spin"></i>
+                            <p>Generating answer...</p>
+                        </div>
+                    </div>
+                    
+                    <div class="citations-container" id="citationsContainer">
+                        <h4><i class="fas fa-quote-left"></i> Sources & Citations</h4>
+                        <div class="citations-list" id="citationsList"></div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Documents Section -->
+            <section class="documents-section" id="documentsSection" style="display: none;">
+                <div class="documents-container">
+                    <h3><i class="fas fa-file-alt"></i> Uploaded Documents</h3>
+                    <div class="documents-list" id="documentsList"></div>
+                </div>
+            </section>
+        </main>
+
+        <!-- Footer -->
+        <footer class="footer">
+            <p>&copy; 2024 AI Research Assistant. Powered by OpenAI GPT-4 and FAISS.</p>
+        </footer>
+    </div>
+
+    <!-- Modal for Related Papers -->
+    <div class="modal" id="relatedModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3><i class="fas fa-link"></i> Related Papers</h3>
+                <span class="close" id="closeModal">&times;</span>
+            </div>
+            <div class="modal-body" id="relatedPapersContent">
+                <!-- Related papers will be loaded here -->
+            </div>
+        </div>
+    </div>
+
+    <script src="script.js?v=2"></script>
+</body>
+</html> 

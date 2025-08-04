@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Simple File Input Test</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 20px; }
+        .test-area { 
+            border: 2px solid #007bff; 
+            padding: 20px; 
+            margin: 20px 0;
+            text-align: center;
+        }
+        #fileInput { display: none; }
+        #debug { 
+            background: #f8f9fa; 
+            padding: 10px; 
+            margin: 10px 0; 
+            border-radius: 5px;
+            white-space: pre-wrap;
+        }
+        .btn {
+            background: #007bff;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 5px;
+            cursor: pointer;
+            margin: 5px;
+        }
+    </style>
+</head>
+<body>
+    <h1>Simple File Input Test</h1>
+    
+    <div class="test-area">
+        <h3>Test 1: Direct File Input</h3>
+        <input type="file" id="directFile" accept=".pdf">
+        <p>This is a visible file input - try clicking it directly</p>
+    </div>
+    
+    <div class="test-area">
+        <h3>Test 2: Hidden File Input with Button</h3>
+        <input type="file" id="fileInput" accept=".pdf" multiple>
+        <button class="btn" onclick="document.getElementById('fileInput').click()">Click to Select Files</button>
+        <p>This uses a hidden file input triggered by a button</p>
+    </div>
+    
+    <div class="test-area">
+        <h3>Test 3: Programmatic Trigger</h3>
+        <input type="file" id="programmaticFile" accept=".pdf">
+        <button class="btn" onclick="triggerFileInput()">Trigger Programmatically</button>
+        <p>This tests programmatic file input triggering</p>
+    </div>
+    
+    <div id="debug"></div>
+    
+    <script>
+        function log(message) {
+            const debug = document.getElementById('debug');
+            debug.textContent += new Date().toLocaleTimeString() + ': ' + message + '\n';
+            console.log(message);
+        }
+        
+        // Test direct file input
+        document.getElementById('directFile').addEventListener('change', function(e) {
+            log('Direct file input changed: ' + e.target.files.length + ' files');
+            if (e.target.files.length > 0) {
+                log('File: ' + e.target.files[0].name);
+            }
+        });
+        
+        // Test hidden file input
+        document.getElementById('fileInput').addEventListener('change', function(e) {
+            log('Hidden file input changed: ' + e.target.files.length + ' files');
+            if (e.target.files.length > 0) {
+                log('File: ' + e.target.files[0].name);
+            }
+        });
+        
+        // Test programmatic file input
+        document.getElementById('programmaticFile').addEventListener('change', function(e) {
+            log('Programmatic file input changed: ' + e.target.files.length + ' files');
+            if (e.target.files.length > 0) {
+                log('File: ' + e.target.files[0].name);
+            }
+        });
+        
+        function triggerFileInput() {
+            log('Triggering programmatic file input...');
+            try {
+                document.getElementById('programmaticFile').click();
+                log('Programmatic click successful');
+            } catch (error) {
+                log('Programmatic click failed: ' + error.message);
+            }
+        }
+        
+        log('Page loaded. Try each test to see which one works.');
+    </script>
+</body>
+</html> 

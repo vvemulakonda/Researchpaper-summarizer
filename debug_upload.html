@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Upload Debug Test</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 20px; }
+        .upload-area { 
+            border: 2px dashed #ccc; 
+            padding: 20px; 
+            text-align: center; 
+            margin: 20px 0;
+            cursor: pointer;
+        }
+        .upload-area:hover { border-color: #007bff; }
+        #fileInput { display: none; }
+        #debug { 
+            background: #f8f9fa; 
+            padding: 10px; 
+            margin: 10px 0; 
+            border-radius: 5px;
+            white-space: pre-wrap;
+        }
+    </style>
+</head>
+<body>
+    <h1>Upload Debug Test</h1>
+    
+    <div class="upload-area" onclick="document.getElementById('fileInput').click()">
+        <h3>Click to Upload PDF</h3>
+        <p>This will test the file selection and upload process</p>
+    </div>
+    
+    <input type="file" id="fileInput" accept=".pdf" multiple>
+    
+    <button onclick="testConnection()">Test Backend Connection</button>
+    <button onclick="testUpload()">Test Upload with Sample File</button>
+    
+    <div id="debug"></div>
+    
+    <script>
+        const API_BASE_URL = 'http://localhost:5001';
+        
+        function log(message) {
+            const debug = document.getElementById('debug');
+            debug.textContent += new Date().toLocaleTimeString() + ': ' + message + '\n';
+            console.log(message);
+        }
+        
+        // Test file input change
+        document.getElementById('fileInput').addEventListener('change', function(e) {
+            log('File input change detected');
+            log('Files selected: ' + e.target.files.length);
+            for (let i = 0; i < e.target.files.length; i++) {
+                const file = e.target.files[i];
+                log('File ' + (i+1) + ': ' + file.name + ' (' + file.size + ' bytes, type: ' + file.type + ')');
+            }
+            
+            if (e.target.files.length > 0) {
+                uploadFiles(e.target.files);
+            }
+        });
+        
+        async function uploadFiles(files) {
+            log('Starting upload process...');
+            
+            for (let i = 0; i < files.length; i++) {
+                const file = files[i];
+                log('Uploading: ' + file.name);
+                
+                const formData = new FormData();
+                formData.append('file', file);
+                
+                try {
+                    log('Sending request to: ' + API_BASE_URL + '/upload');
+                    const response = await fetch(API_BASE_URL + '/upload', {
+                        method: 'POST',
+                        body: formData
+                    });
+                    
+                    log('Response status: ' + response.status);
+                    log('Response headers: ' + JSON.stringify([...response.headers.entries()]));
+                    
+                    if (!response.ok) {
+                        const errorText = await response.text();
+                        log('Error response: ' + errorText);
+                        throw new Error('Upload failed: ' + response.status);
+                    }
+                    
+                    const result = await response.json();
+                    log('Upload success: ' + JSON.stringify(result));
+                    
+                } catch (error) {
+                    log('Upload error: ' + error.message);
+                }
+            }
+        }
+        
+        async function testConnection() {
+            log('Testing backend connection...');
+            try {
+                const response = await fetch(API_BASE_URL + '/health');
+                const data = await response.json();
+                log('Backend health check: ' + JSON.stringify(data));
+            } catch (error) {
+                log('Connection test failed: ' + error.message);
+            }
+        }
+        
+        async function testUpload() {
+            log('Testing upload with sample data...');
+            
+            // Create a simple text file for testing
+            const blob = new Blob(['This is a test PDF content'], { type: 'application/pdf' });
+            const file = new File([blob], 'test.pdf', { type: 'application/pdf' });
+            
+            log('Created test file: ' + file.name + ' (' + file.size + ' bytes)');
+            
+            const formData = new FormData();
+            formData.append('file', file);
+            
+            try {
+                const response = await fetch(API_BASE_URL + '/upload', {
+                    method: 'POST',
+                    body: formData
+                });
+                
+                log('Test upload response status: ' + response.status);
+                
+                if (!response.ok) {
+                    const errorText = await response.text();
+                    log('Test upload error: ' + errorText);
+                } else {
+                    const result = await response.json();
+                    log('Test upload success: ' + JSON.stringify(result));
+                }
+                
+            } catch (error) {
+                log('Test upload failed: ' + error.message);
+            }
+        }
+        
+        // Test connection on page load
+        window.addEventListener('load', function() {
+            log('Page loaded, testing connection...');
+            testConnection();
+        });
+    </script>
+</body>
+</html> 

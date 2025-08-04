@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Test Upload and Delete</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 20px; }
+        .test-section { margin: 20px 0; padding: 20px; border: 1px solid #ccc; }
+        button { padding: 10px 20px; margin: 5px; cursor: pointer; }
+        .success { color: green; }
+        .error { color: red; }
+        #fileInput { display: none; }
+    </style>
+</head>
+<body>
+    <h1>Test Upload and Delete Functionality</h1>
+    
+    <div class="test-section">
+        <h2>File Upload Test</h2>
+        <button onclick="document.getElementById('fileInput').click()">Choose Files</button>
+        <input type="file" id="fileInput" accept=".pdf" multiple>
+        <div id="uploadResult"></div>
+    </div>
+    
+    <div class="test-section">
+        <h2>Delete Test</h2>
+        <button onclick="testDelete()">Test Delete (with fake doc ID)</button>
+        <div id="deleteResult"></div>
+    </div>
+    
+    <div class="test-section">
+        <h2>Health Check</h2>
+        <button onclick="testHealth()">Test Server Health</button>
+        <div id="healthResult"></div>
+    </div>
+
+    <script>
+        const API_BASE_URL = 'http://localhost:5001';
+        
+        // Test file upload
+        document.getElementById('fileInput').addEventListener('change', async function(e) {
+            const files = e.target.files;
+            if (files.length === 0) return;
+            
+            const resultDiv = document.getElementById('uploadResult');
+            resultDiv.innerHTML = '<p>Uploading...</p>';
+            
+            try {
+                const formData = new FormData();
+                formData.append('file', files[0]);
+                
+                const response = await fetch(`${API_BASE_URL}/upload`, {
+                    method: 'POST',
+                    body: formData
+                });
+                
+                if (response.ok) {
+                    const result = await response.json();
+                    resultDiv.innerHTML = `<p class="success">Upload successful! Doc ID: ${result.doc_id}</p>`;
+                } else {
+                    const error = await response.text();
+                    resultDiv.innerHTML = `<p class="error">Upload failed: ${error}</p>`;
+                }
+            } catch (error) {
+                resultDiv.innerHTML = `<p class="error">Upload error: ${error.message}</p>`;
+            }
+        });
+        
+        // Test delete
+        async function testDelete() {
+            const resultDiv = document.getElementById('deleteResult');
+            resultDiv.innerHTML = '<p>Testing delete...</p>';
+            
+            try {
+                const response = await fetch(`${API_BASE_URL}/delete/test-doc-id`, {
+                    method: 'DELETE',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    }
+                });
+                
+                if (response.ok) {
+                    const result = await response.json();
+                    resultDiv.innerHTML = `<p class="success">Delete test successful: ${result.message}</p>`;
+                } else {
+                    const error = await response.text();
+                    resultDiv.innerHTML = `<p class="error">Delete test failed: ${error}</p>`;
+                }
+            } catch (error) {
+                resultDiv.innerHTML = `<p class="error">Delete test error: ${error.message}</p>`;
+            }
+        }
+        
+        // Test health
+        async function testHealth() {
+            const resultDiv = document.getElementById('healthResult');
+            resultDiv.innerHTML = '<p>Checking health...</p>';
+            
+            try {
+                const response = await fetch(`${API_BASE_URL}/health`);
+                
+                if (response.ok) {
+                    const result = await response.json();
+                    resultDiv.innerHTML = `<p class="success">Server is healthy: ${result.message}</p>`;
+                } else {
+                    resultDiv.innerHTML = `<p class="error">Server health check failed: ${response.status}</p>`;
+                }
+            } catch (error) {
+                resultDiv.innerHTML = `<p class="error">Health check error: ${error.message}</p>`;
+            }
+        }
+    </script>
+</body>
+</html> 
